@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Homeopathy Clinic Portal — Design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#F4F5F2; --panel:#FFFFFF; --ink:#1A211E; --ink2:#4A5652; --muted:#7C8883;
+  --line:#DDE1DA; --accent:#0E6A57; --accent-ink:#FFFFFF; --accent-soft:#E3EEE9;
+  --warn:#B0521A; --warn-soft:#F5E7DB; --ok:#0E6A57;
+  --f:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --fm:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:6px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101513;--panel:#181E1C;--ink:#E8ECE8;--ink2:#B7C0BB;--muted:#87938D;
+  --line:#2A322F;--accent:#4FBD9E;--accent-ink:#0A2620;--accent-soft:#16332B;
+  --warn:#E08B4E;--warn-soft:#342319;--ok:#4FBD9E}
+}
+:root[data-theme="dark"]{--bg:#101513;--panel:#181E1C;--ink:#E8ECE8;--ink2:#B7C0BB;--muted:#87938D;
+  --line:#2A322F;--accent:#4FBD9E;--accent-ink:#0A2620;--accent-soft:#16332B;
+  --warn:#E08B4E;--warn-soft:#342319;--ok:#4FBD9E}
+:root[data-theme="light"]{--bg:#F4F5F2;--panel:#FFFFFF;--ink:#1A211E;--ink2:#4A5652;--muted:#7C8883;
+  --line:#DDE1DA;--accent:#0E6A57;--accent-ink:#FFFFFF;--accent-soft:#E3EEE9;
+  --warn:#B0521A;--warn-soft:#F5E7DB;--ok:#0E6A57}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+label .req{color:var(--warn)}
+
+.app{display:flex;min-height:100vh}
+.side{width:200px;flex:none;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font-family:var(--fs);font-size:17px;padding:4px 10px 16px}
+.logo b{color:var(--accent);font-weight:600}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{text-align:left;border:0;background:none;color:var(--ink2);padding:9px 10px;border-radius:var(--r)}
+.nav button:hover{background:var(--accent-soft)}
+.nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.side-foot{margin-top:auto;padding:10px;font-size:12px;color:var(--muted)}
+.side-foot button{border:0;background:none;color:var(--muted);padding:0;text-decoration:underline}
+
+.main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1060px}
+.screen{display:none}
+.screen.on{display:block}
+h1{font-family:var(--fs);font-weight:500;font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+h2{font-size:15px;font-weight:600;margin:0}
+
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.bar input[type="search"]{flex:1;min-width:200px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:var(--r);padding:8px 14px;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.pri:hover{opacity:.9;color:var(--accent-ink)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.danger:hover{border-color:var(--warn);color:var(--warn)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 14px}
+.card.tight{padding:0;overflow:hidden}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--accent-soft)}
+td b{font-weight:600}
+.dim{color:var(--muted);font-size:12.5px}
+.mono{font-family:var(--fm);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;color:var(--ink2);margin:0 4px 4px 0}
+.tag.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.tag.ok{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+.grid{display:grid;gap:12px;margin:0 0 12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){.g3,.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+.phead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:0 0 14px}
+.phead h1{margin:0}
+.notice{border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink2);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:13.5px;margin:0 0 12px}
+.notice a{color:var(--warn);font-weight:600;cursor:pointer;text-decoration:underline}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+
+.sugg{position:relative}
+.sugg-list{position:absolute;top:100%;left:0;right:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:240px;overflow:auto}
+.sugg-h{padding:5px 10px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);background:var(--bg)}
+.sugg-list button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 10px;border-bottom:1px solid var(--line)}
+.sugg-list button:last-child{border-bottom:0}
+.sugg-list button:hover{background:var(--accent-soft)}
+.sugg-list .hint{color:var(--muted);font-size:12px;white-space:nowrap}
+.sugg-list .new{color:var(--warn);font-weight:600}
+
+details.more{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
+details.more[open] summary{margin-bottom:12px}
+
+.overlay{position:fixed;inset:0;background:rgba(10,15,13,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.overlay.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:560px;width:100%;padding:26px}
+.sheet .rx-head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
+.sheet .rx-clinic{font-family:var(--fs);font-size:18px}
+.sheet .rx-sym{font-family:var(--fs);font-size:26px;margin:8px 0 2px}
+.sheet ol{margin:6px 0 14px;padding-left:22px}
+.sheet li{margin:0 0 10px}
+.sheet .rx-foot{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2)}
+@media print{
+  .app,.overlay .row{display:none !important}
+  .overlay{position:static;display:block;background:none;padding:0}
+  .sheet{border:0;max-width:none}
+  body{background:#fff;color:#000}
+}
+.only-sm{display:none}
+.tabs{overflow-x:auto}
+@media (max-width:700px){
+  .app{flex-direction:column}
+  .side{width:100%;height:auto;position:sticky;top:0;z-index:30;background:var(--bg);flex-direction:row;align-items:center;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 14px;gap:8px}
+  .logo{padding:0 10px 0 0;white-space:nowrap}
+  .nav{flex-direction:row;gap:4px}
+  .nav button{white-space:nowrap;padding:8px 10px}
+  .clinic-word{display:none}
+  .side-foot{display:none}
+  .main{padding:18px 14px 60px}
+}
+@media (max-width:640px){
+  h1{font-size:22px}
+  .card{padding:14px}
+  th,td{padding:9px 10px}
+  input,select,textarea{font-size:16px}
+  .btn{padding:9px 14px}
+  .hide-sm{display:none}
+  .only-sm{display:block}
+  .stack-sm{flex-direction:column;align-items:stretch}
+  .stack-sm input,.stack-sm select,.stack-sm .btn{width:100% !important}
+  .bar .btn.pri{flex:1 1 100%}
+  .phead{flex-direction:column;align-items:stretch}
+  .phead .row{width:100%}
+  .phead .row .btn{flex:1}
+  .overlay{padding:16px 8px}
+  .sheet{padding:18px 16px}
+}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b>Materia</b><span class="clinic-word"> Clinic</span></div>
+    <nav class="nav">
+      <button data-nav="patients" class="on">Patients</button>
+      <button data-nav="masters">Diseases &amp; Remedies</button>
+    </nav>
+    <div class="side-foot">Demo — data stays in this browser.<br><button id="resetBtn">Reset demo data</button></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ================= PATIENTS ================= -->
+    <section class="screen on" id="screen-patients">
+      <h1>Patients</h1>
+      <p class="sub">Search by name, mobile, patient ID, city, disease or remedy.</p>
+      <div class="bar">
+        <input type="search" id="q" placeholder="Search patients…" autocomplete="off">
+        <button class="btn pri" id="newPatientBtn">+ New patient</button>
+      </div>
+
+      <div class="card" id="regCard" hidden>
+        <h2 style="margin-bottom:14px">Register patient</h2>
+        <div id="dupNotice"></div>
+        <div class="grid g4">
+          <div><label>Mobile <span class="req">*</span></label><input id="r_mobile" inputmode="tel" placeholder="0300-1234567"></div>
+          <div><label>Full name <span class="req">*</span></label><input id="r_name"></div>
+          <div><label>Age <span class="req">*</span></label><input id="r_age" inputmode="numeric" placeholder="years"></div>
+          <div><label>Gender <span class="req">*</span></label>
+            <select id="r_gender"><option value="">—</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+        </div>
+        <details class="more">
+          <summary>More details — city, allergies, notes (optional)</summary>
+          <div class="grid g3">
+            <div><label>City</label><input id="r_city"></div>
+            <div><label>Known allergies</label><input id="r_allergies" placeholder="comma separated"></div>
+            <div><label>Occupation</label><input id="r_occ"></div>
+          </div>
+          <div><label>Notes</label><textarea id="r_notes" rows="2" placeholder="Family history, current medication…"></textarea></div>
+        </details>
+        <div class="row end">
+          <button class="btn" id="regCancel">Cancel</button>
+          <button class="btn pri" id="regSave">Save patient</button>
+        </div>
+      </div>
+
+      <div class="card tight"><div class="tblwrap">
+        <table>
+          <thead class="hide-sm"><tr><th>ID</th><th>Name</th><th>Age / Sex</th><th>Mobile</th><th>City</th><th>Last visit</th><th></th></tr></thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div></div>
+    </section>
+
+    <!-- ================= PATIENT FILE ================= -->
+    <section class="screen" id="screen-file">
+      <div class="phead">
+        <div>
+          <h1 id="f_name"></h1>
+          <p class="sub" id="f_sub"></p>
+          <div id="f_tags"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="backBtn">← Patients</button>
+          <button class="btn pri" id="newVisitBtn">+ New visit</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button data-tab="visits" class="on">Visits</button>
+        <button data-tab="docs">Documents</button>
+      </div>
+      <div id="tab-visits"></div>
+      <div id="tab-docs" hidden>
+        <div class="card">
+          <div class="row stack-sm">
+            <input type="file" id="docFile" style="flex:1;min-width:180px">
+            <select id="docType" style="width:auto"><option>Lab report</option><option>Imaging</option><option>External Rx</option><option>Photo</option><option>Other</option></select>
+            <button class="btn pri" id="docAdd">Attach</button>
+          </div>
+          <p class="dim" style="margin:8px 0 0">Attached to the patient; add during a visit to link it to that visit. Demo stores file details only.</p>
+        </div>
+        <div class="card tight"><div class="tblwrap">
+          <table>
+            <thead><tr><th>File</th><th>Type</th><th class="hide-sm">Linked to</th><th class="hide-sm">Added</th><th></th></tr></thead>
+            <tbody id="docRows"></tbody>
+          </table>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ================= NEW VISIT ================= -->
+    <section class="screen" id="screen-visit">
+      <div class="phead">
+        <div><h1>New visit</h1><p class="sub" id="v_sub"></p></div>
+        <button class="btn" id="visitCancel">← Cancel</button>
+      </div>
+      <div class="split">
+        <div class="card">
+          <h2 style="margin-bottom:12px">Case</h2>
+          <div style="margin-bottom:12px"><label>Complaint</label><textarea id="v_complaint" rows="3" placeholder="Chief complaint, what's better or worse…"></textarea></div>
+          <label>Diagnosis</label>
+          <div class="sugg" style="margin-bottom:8px">
+            <input id="v_disease" placeholder="Type a disease… (new names are added to the master)" autocomplete="off">
+            <div class="sugg-list" id="diseaseSugg" hidden></div>
+          </div>
+          <div id="v_diagTags" style="margin-bottom:12px"></div>
+          <div style="margin-bottom:12px"><label>Attach report (optional)</label><input type="file" id="v_file"></div>
+          <div><label>Review after</label>
+            <select id="v_review" style="width:auto"><option value="">No follow-up</option><option>7 days</option><option selected>15 days</option><option>1 month</option><option>2 months</option></select></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:12px">Prescription</h2>
+          <div class="sugg" style="margin-bottom:10px">
+            <input id="v_remedy" placeholder="Type a remedy…" autocomplete="off">
+            <div class="sugg-list" id="remedySugg" hidden></div>
+          </div>
+          <div class="grid g4" style="margin-bottom:10px">
+            <div><label>Potency</label><input id="v_potency" list="potencyList" placeholder="30C"><datalist id="potencyList"><option>6C</option><option>30C</option><option>200C</option><option>1M</option><option>Q</option><option>6X</option></datalist></div>
+            <div><label>Dose</label><input id="v_dose" placeholder="4 pills"></div>
+            <div><label>Frequency</label><input id="v_freq" list="freqList" placeholder="TDS"><datalist id="freqList"><option>OD</option><option>BD</option><option>TDS</option><option>SOS</option><option>Single dose</option></datalist></div>
+            <div><label>Days</label><input id="v_days" inputmode="numeric" placeholder="15"></div>
+          </div>
+          <div class="row end" style="margin-bottom:12px"><button class="btn pri sm" id="rxAdd">+ Add to prescription</button></div>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Remedy</th><th>Potency</th><th>Dose · Freq</th><th>Days</th><th></th></tr></thead>
+            <tbody id="rxRows"><tr><td colspan="5" class="empty">Nothing added yet</td></tr></tbody>
+          </table></div>
+          <div class="row end" style="margin-top:14px">
+            <button class="btn pri" id="visitSave">Save visit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MASTERS ================= -->
+    <section class="screen" id="screen-masters">
+      <h1>Diseases &amp; Remedies</h1>
+      <p class="sub">Both grow automatically when you type a new name during a visit — this page is for tidying.</p>
+      <div class="split">
+        <div class="card">
+          <h2 style="margin-bottom:12px">Diseases</h2>
+          <div class="row stack-sm" style="margin-bottom:12px">
+            <input id="m_disease" placeholder="Disease name" style="flex:1">
+            <input id="m_dcat" placeholder="Category" style="width:130px">
+            <button class="btn pri sm" id="m_daddBtn">Add</button>
+          </div>
+          <div class="tblwrap"><table><tbody id="diseaseRows"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2 style="margin-bottom:12px">Remedies</h2>
+          <div class="row stack-sm" style="margin-bottom:12px">
+            <input id="m_remedy" placeholder="Remedy name" style="flex:1">
+            <input id="m_rpot" placeholder="Potencies e.g. 30C, 200C" style="width:170px">
+            <button class="btn pri sm" id="m_raddBtn">Add</button>
+          </div>
+          <div class="tblwrap"><table><tbody id="remedyRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- print sheet -->
+<div class="overlay" id="printOverlay">
+  <div>
+    <div class="sheet" id="printSheet"></div>
+    <div class="row end" style="margin-top:12px">
+      <button class="btn" id="printClose" style="background:var(--panel)">Close</button>
+      <button class="btn pri" id="printGo">Print</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const KEY="homeo-portal-demo-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>{try{return new Date(d+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+
+function seed(){return{
+  patients:[
+    {code:"HC-2026-0001",mobile:"0300-1234567",name:"Fatima Bibi",age:34,gender:"Female",city:"Lahore",allergies:["sulpha drugs"],occ:"Teacher",notes:"",
+      visits:[
+        {date:"2026-06-24",complaint:"Right-sided headache, worse in sun.",diagnosis:["Migraine"],review:"15 days",
+         items:[{remedy:"Natrum Mur",potency:"30C",dose:"3 drops",freq:"BD",days:"15"},{remedy:"Sac Lac",potency:"",dose:"4 pills",freq:"TDS",days:"15"}]},
+        {date:"2026-07-12",complaint:"Headache down to once a week. Appetite better.",diagnosis:["Migraine"],review:"15 days",
+         items:[{remedy:"Natrum Mur",potency:"200C",dose:"3 drops",freq:"Single dose",days:""},{remedy:"Belladonna",potency:"200C",dose:"4 pills",freq:"SOS",days:""}]}
+      ],
+      docs:[{name:"CBC-report.pdf",type:"Lab report",linked:"Visit — 12 Jul 2026",date:"2026-07-12"}]},
+    {code:"HC-2026-0002",mobile:"0321-8765432",name:"Imran Khalid",age:41,gender:"Male",city:"Lahore",allergies:[],occ:"Shopkeeper",notes:"",
+      visits:[{date:"2026-06-28",complaint:"Itchy eczema patches on both forearms.",diagnosis:["Eczema"],review:"1 month",
+        items:[{remedy:"Sulphur",potency:"30C",dose:"4 pills",freq:"OD",days:"30"}]}],docs:[]},
+    {code:"HC-2026-0003",mobile:"0333-5550112",name:"Ayesha Noor",age:7,gender:"Female",city:"Kasur",allergies:[],occ:"Student",notes:"Guardian: Noor Ahmad (father)",visits:[],docs:[]}
+  ],
+  diseases:[{name:"Migraine",cat:"Neurological"},{name:"Eczema",cat:"Skin"},{name:"Tonsillitis",cat:"ENT"},{name:"Anaemia",cat:"Blood"},{name:"Arthritis",cat:"Joints"}],
+  remedies:[{name:"Natrum Mur",pot:"6C, 30C, 200C, 1M"},{name:"Belladonna",pot:"30C, 200C"},{name:"Sulphur",pot:"30C, 200C, 1M"},{name:"Arnica",pot:"Q, 30C, 200C"},{name:"Rhus Tox",pot:"30C, 200C"},{name:"Sac Lac",pot:""}]
+};}
+
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){db=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+let current=null, draftItems=[], draftDiag=[], curTab="visits";
+
+/* ---------- navigation ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="screen-"+id));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",
+    b.dataset.nav===id||(b.dataset.nav==="patients"&&(id==="file"||id==="visit"))));
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+  show(b.dataset.nav);
+  if(b.dataset.nav==="patients")renderPatients();
+  if(b.dataset.nav==="masters")renderMasters();
+});
+
+/* ---------- patients list ---------- */
+function lastVisit(p){return p.visits.length?p.visits[p.visits.length-1].date:null}
+function matchReason(p,q){
+  if(!q)return"";
+  if(p.name.toLowerCase().includes(q))return"";
+  if(p.mobile.replace(/\D/g,"").includes(q.replace(/\D/g,""))&&q.replace(/\D/g,""))return"mobile";
+  if(p.code.toLowerCase().includes(q))return"patient ID";
+  if((p.city||"").toLowerCase().includes(q))return"city";
+  if(p.visits.some(v=>v.diagnosis.some(d=>d.toLowerCase().includes(q))))return"diagnosis";
+  if(p.visits.some(v=>v.items.some(i=>i.remedy.toLowerCase().includes(q))))return"remedy";
+  return"";
+}
+function matches(p,q){
+  if(!q)return true;
+  const digits=q.replace(/\D/g,"");
+  return p.name.toLowerCase().includes(q)||p.code.toLowerCase().includes(q)
+    ||(digits&&p.mobile.replace(/\D/g,"").includes(digits))
+    ||(p.city||"").toLowerCase().includes(q)
+    ||p.visits.some(v=>v.diagnosis.some(d=>d.toLowerCase().includes(q))||v.items.some(i=>i.remedy.toLowerCase().includes(q)));
+}
+function renderPatients(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=db.patients.filter(p=>matches(p,q)).map(p=>{
+    const why=matchReason(p,q);
+    return `<tr class="click" data-code="${esc(p.code)}">
+      <td class="mono hide-sm">${esc(p.code)}</td>
+      <td><b>${esc(p.name)}</b>${why?` <span class="dim">· matched ${esc(why)}</span>`:""}
+        <span class="only-sm dim">${esc(p.age)} / ${esc((p.gender||"")[0]||"—")} · ${esc(p.mobile)}</span>
+        <span class="only-sm dim">${esc(p.code)}${lastVisit(p)?" · last visit "+fmt(lastVisit(p)):""}</span></td>
+      <td class="hide-sm">${esc(p.age)} / ${esc((p.gender||"")[0]||"—")}</td>
+      <td class="mono hide-sm">${esc(p.mobile)}</td>
+      <td class="hide-sm">${esc(p.city||"—")}</td>
+      <td class="hide-sm">${lastVisit(p)?fmt(lastVisit(p)):'<span class="dim">—</span>'}</td>
+      <td class="hide-sm"><button class="btn sm" data-open="${esc(p.code)}">Open</button></td></tr>`;
+  }).join("");
+  $("patientRows").innerHTML=rows||`<tr><td colspan="7" class="empty">No patients match “${esc(q)}”</td></tr>`;
+  $("patientRows").querySelectorAll("tr.click").forEach(tr=>tr.onclick=()=>openPatient(tr.dataset.code));
+}
+$("q").oninput=renderPatients;
+
+/* ---------- registration ---------- */
+$("newPatientBtn").onclick=()=>{$("regCard").hidden=false;$("r_mobile").focus()};
+$("regCancel").onclick=()=>{$("regCard").hidden=true;clearReg()};
+function clearReg(){["r_mobile","r_name","r_age","r_city","r_allergies","r_occ","r_notes"].forEach(i=>$(i).value="");$("r_gender").value="";$("dupNotice").innerHTML=""}
+$("r_mobile").oninput=()=>{
+  const d=$("r_mobile").value.replace(/\D/g,"");
+  const dup=d.length>=7&&db.patients.find(p=>p.mobile.replace(/\D/g,"")===d);
+  $("dupNotice").innerHTML=dup?`<div class="notice"><b>${esc(dup.name)}</b> is already registered on this number — <a data-open="${esc(dup.code)}">open their file</a> or continue to add a family member.</div>`:"";
+  const a=$("dupNotice").querySelector("a");if(a)a.onclick=()=>{$("regCard").hidden=true;clearReg();openPatient(a.dataset.open)};
+};
+$("regSave").onclick=()=>{
+  const mobile=$("r_mobile").value.trim(),name=$("r_name").value.trim(),age=$("r_age").value.trim(),gender=$("r_gender").value;
+  if(!mobile||!name||!age||!gender){alert("Mobile, name, age and gender are required.");return}
+  const n=db.patients.length+1;
+  const p={code:"HC-"+new Date().getFullYear()+"-"+String(n).padStart(4,"0"),mobile,name,age,gender,
+    city:$("r_city").value.trim(),occ:$("r_occ").value.trim(),notes:$("r_notes").value.trim(),
+    allergies:$("r_allergies").value.split(",").map(s=>s.trim()).filter(Boolean),visits:[],docs:[]};
+  db.patients.push(p);save();
+  $("regCard").hidden=true;clearReg();openPatient(p.code);
+};
+
+/* ---------- patient file ---------- */
+function findP(code){return db.patients.find(p=>p.code===code)}
+function openPatient(code){
+  current=code;curTab="visits";
+  renderFile();show("file");
+}
+function renderFile(){
+  const p=findP(current);if(!p)return;
+  $("f_name").textContent=p.name;
+  $("f_sub").textContent=`${p.code} · ${p.age} / ${p.gender} · ${p.mobile}${p.city?" · "+p.city:""}${p.occ?" · "+p.occ:""}`;
+  const diags=[...new Set(p.visits.flatMap(v=>v.diagnosis))];
+  $("f_tags").innerHTML=
+    p.allergies.map(a=>`<span class="tag warn">⚠ Allergy: ${esc(a)}</span>`).join("")+
+    diags.map(d=>`<span class="tag">${esc(d)}</span>`).join("")+
+    (p.notes?`<span class="tag">${esc(p.notes)}</span>`:"");
+  document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===curTab);
+    b.onclick=()=>{curTab=b.dataset.tab;renderFile()}});
+  $("tab-visits").hidden=curTab!=="visits";
+  $("tab-docs").hidden=curTab!=="docs";
+  if(curTab==="visits")renderVisits(p);else renderDocs(p);
+}
+function renderVisits(p){
+  if(!p.visits.length){$("tab-visits").innerHTML=`<div class="card"><div class="empty">No visits yet — start with “New visit”.</div></div>`;return}
+  $("tab-visits").innerHTML=p.visits.map((v,i)=>({v,i})).reverse().map(({v,i})=>`
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2>Visit ${i+1} · ${fmt(v.date)}</h2>
+        <button class="btn sm" data-print="${i}">Print Rx</button>
+      </div>
+      ${v.complaint?`<p style="margin:0 0 8px">${esc(v.complaint)}</p>`:""}
+      <div style="margin-bottom:8px">${v.diagnosis.map(d=>`<span class="tag ok">${esc(d)}</span>`).join("")}</div>
+      <div class="tblwrap"><table>
+        ${v.items.map(it=>`<tr><td><b>${esc(it.remedy)}</b>${it.potency?" "+esc(it.potency):""}</td>
+          <td>${esc(it.dose)}${it.freq?" · "+esc(it.freq):""}</td>
+          <td>${it.days?esc(it.days)+" days":'<span class="dim">—</span>'}</td></tr>`).join("")}
+      </table></div>
+      ${v.review?`<p class="dim" style="margin:8px 0 0">Review after ${esc(v.review)}</p>`:""}
+    </div>`).join("");
+  $("tab-visits").querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>printRx(p,+b.dataset.print));
+}
+function renderDocs(p){
+  $("docRows").innerHTML=p.docs.length?p.docs.map((d,i)=>`
+    <tr><td><b>${esc(d.name)}</b><span class="only-sm dim">${esc(d.linked||"Patient")} · ${fmt(d.date)}</span></td><td>${esc(d.type)}</td><td class="hide-sm">${esc(d.linked||"Patient")}</td><td class="hide-sm">${fmt(d.date)}</td>
+    <td><button class="btn sm danger" data-del="${i}">Remove</button></td></tr>`).join("")
+    :`<tr><td colspan="5" class="empty">No documents yet</td></tr>`;
+  $("docRows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    if(confirm("Remove this document?")){p.docs.splice(+b.dataset.del,1);save();renderFile()}});
+}
+$("docAdd").onclick=()=>{
+  const p=findP(current),f=$("docFile").files[0];
+  if(!f){alert("Choose a file first.");return}
+  p.docs.push({name:f.name,type:$("docType").value,linked:"Patient",date:today()});
+  $("docFile").value="";save();renderFile();
+};
+$("backBtn").onclick=()=>{show("patients");renderPatients()};
+
+/* ---------- new visit ---------- */
+$("newVisitBtn").onclick=()=>{
+  const p=findP(current);
+  draftItems=[];draftDiag=[];
+  ["v_complaint","v_disease","v_remedy","v_potency","v_dose","v_freq","v_days"].forEach(i=>$(i).value="");
+  $("v_file").value="";$("v_review").value="15 days";
+  $("v_sub").textContent=`${p.name} · ${p.code} · ${fmt(today())}`+(p.allergies.length?` · ⚠ ${p.allergies.join(", ")}`:"");
+  renderDiag();renderRx();show("visit");$("v_complaint").focus();
+};
+$("visitCancel").onclick=()=>{show("file");renderFile()};
+
+function renderDiag(){
+  $("v_diagTags").innerHTML=draftDiag.map((d,i)=>`<span class="tag ok">${esc(d)} <a data-x="${i}" style="cursor:pointer">×</a></span>`).join("")||`<span class="dim">No diagnosis added</span>`;
+  $("v_diagTags").querySelectorAll("[data-x]").forEach(a=>a.onclick=()=>{draftDiag.splice(+a.dataset.x,1);renderDiag()});
+}
+function addDiag(name){
+  name=name.trim();if(!name)return;
+  if(!db.diseases.some(d=>d.name.toLowerCase()===name.toLowerCase())){db.diseases.push({name,cat:""});save()}
+  if(!draftDiag.some(d=>d.toLowerCase()===name.toLowerCase()))draftDiag.push(name);
+  $("v_disease").value="";$("diseaseSugg").hidden=true;renderDiag();
+}
+$("v_disease").oninput=()=>{
+  const q=$("v_disease").value.trim().toLowerCase(),box=$("diseaseSugg");
+  if(!q){box.hidden=true;return}
+  const hits=db.diseases.filter(d=>d.name.toLowerCase().includes(q)).slice(0,6);
+  box.innerHTML=hits.map(d=>`<button data-pick="${esc(d.name)}">${esc(d.name)}<span class="hint">${esc(d.cat)}</span></button>`).join("")+
+    (hits.some(d=>d.name.toLowerCase()===q)?"":`<button class="new" data-new="1">+ Add “${esc($("v_disease").value.trim())}” as new disease</button>`);
+  box.hidden=false;
+  box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>addDiag(b.dataset.pick));
+  const nb=box.querySelector("[data-new]");if(nb)nb.onclick=()=>addDiag($("v_disease").value);
+};
+$("v_disease").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addDiag($("v_disease").value)}};
+
+/* remedy suggestions: this patient first, then master */
+$("v_remedy").oninput=()=>{
+  const q=$("v_remedy").value.trim().toLowerCase(),box=$("remedySugg");
+  if(!q){box.hidden=true;return}
+  const p=findP(current);
+  const prior={};
+  p.visits.forEach(v=>v.items.forEach(it=>{
+    if(it.remedy.toLowerCase().includes(q)){(prior[it.remedy]=prior[it.remedy]||[]).push(it.potency||"—")}}));
+  const priorHtml=Object.keys(prior).length?`<div class="sugg-h">Given to this patient before</div>`+
+    Object.entries(prior).map(([r,pots])=>`<button data-pick="${esc(r)}" data-pot="${esc(pots[pots.length-1])}">${esc(r)}<span class="hint">last: ${esc(pots[pots.length-1])}</span></button>`).join(""):"";
+  const master=db.remedies.filter(r=>r.name.toLowerCase().includes(q)&&!prior[r.name]).slice(0,5);
+  const masterHtml=master.length?`<div class="sugg-h">Remedy master</div>`+
+    master.map(r=>`<button data-pick="${esc(r.name)}">${esc(r.name)}<span class="hint">${esc(r.pot)}</span></button>`).join(""):"";
+  const exact=Object.keys(prior).some(r=>r.toLowerCase()===q)||db.remedies.some(r=>r.name.toLowerCase()===q);
+  box.innerHTML=priorHtml+masterHtml+(exact?"":`<button class="new" data-new="1">+ Add “${esc($("v_remedy").value.trim())}” as new remedy</button>`);
+  box.hidden=false;
+  box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+    $("v_remedy").value=b.dataset.pick;
+    if(b.dataset.pot&&b.dataset.pot!=="—")$("v_potency").value=b.dataset.pot;
+    box.hidden=true;$("v_potency").focus();});
+  const nb=box.querySelector("[data-new]");if(nb)nb.onclick=()=>{
+    const name=$("v_remedy").value.trim();
+    db.remedies.push({name,pot:""});save();box.hidden=true;$("v_potency").focus();};
+};
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".sugg")){$("remedySugg").hidden=true;$("diseaseSugg").hidden=true}});
+
+function renderRx(){
+  $("rxRows").innerHTML=draftItems.length?draftItems.map((it,i)=>`
+    <tr><td><b>${esc(it.remedy)}</b></td><td>${esc(it.potency||"—")}</td>
+    <td>${esc(it.dose||"—")}${it.freq?" · "+esc(it.freq):""}</td><td>${esc(it.days||"—")}</td>
+    <td><button class="btn sm danger" data-rm="${i}">×</button></td></tr>`).join("")
+    :`<tr><td colspan="5" class="empty">Nothing added yet</td></tr>`;
+  $("rxRows").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{draftItems.splice(+b.dataset.rm,1);renderRx()});
+}
+$("rxAdd").onclick=()=>{
+  const remedy=$("v_remedy").value.trim();
+  if(!remedy){alert("Type a remedy name first.");return}
+  if(!db.remedies.some(r=>r.name.toLowerCase()===remedy.toLowerCase())){db.remedies.push({name:remedy,pot:""});save()}
+  draftItems.push({remedy,potency:$("v_potency").value.trim(),dose:$("v_dose").value.trim(),freq:$("v_freq").value.trim(),days:$("v_days").value.trim()});
+  ["v_remedy","v_potency","v_dose","v_freq","v_days"].forEach(i=>$(i).value="");
+  renderRx();$("v_remedy").focus();
+};
+$("visitSave").onclick=()=>{
+  const p=findP(current);
+  if(!draftItems.length&&!$("v_complaint").value.trim()){alert("Add a complaint or at least one prescription item.");return}
+  const visit={date:today(),complaint:$("v_complaint").value.trim(),diagnosis:[...draftDiag],items:[...draftItems],review:$("v_review").value};
+  p.visits.push(visit);
+  const f=$("v_file").files[0];
+  if(f)p.docs.push({name:f.name,type:"Lab report",linked:"Visit — "+fmt(visit.date),date:today()});
+  save();show("file");renderFile();
+  printRx(p,p.visits.length-1);
+};
+
+/* ---------- print ---------- */
+function printRx(p,idx){
+  const v=p.visits[idx];if(!v)return;
+  $("printSheet").innerHTML=`
+    <div class="rx-head">
+      <div><div class="rx-clinic">Materia Homeopathic Clinic</div>
+      <div class="dim">12 Mall Road, Lahore · 042-1234567</div></div>
+      <div class="dim" style="text-align:right">${fmt(v.date)}<br>Visit ${idx+1}</div>
+    </div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
+      <span><b>${esc(p.name)}</b></span><span>${esc(p.age)} / ${esc(p.gender)}</span><span class="mono">${esc(p.code)}</span>
+    </div>
+    ${v.diagnosis.length?`<p style="margin:8px 0 0;font-size:14px"><span class="dim">Diagnosis:</span> ${v.diagnosis.map(esc).join(" · ")}</p>`:""}
+    <div class="rx-sym">℞</div>
+    <ol>${v.items.map(it=>`<li><b>${esc(it.remedy)}${it.potency?" "+esc(it.potency):""}</b><br>
+      <span class="dim">${esc(it.dose||"")}${it.freq?" · "+esc(it.freq):""}${it.days?" · "+esc(it.days)+" days":""}</span></li>`).join("")}</ol>
+    <div class="rx-foot">
+      <span>${v.review?`Next visit: after ${esc(v.review)}`:""}</span>
+      <span>Signature ____________</span>
+    </div>`;
+  $("printOverlay").classList.add("on");
+}
+$("printClose").onclick=()=>$("printOverlay").classList.remove("on");
+$("printGo").onclick=()=>window.print();
+$("printOverlay").onclick=e=>{if(e.target===$("printOverlay"))$("printOverlay").classList.remove("on")};
+
+/* ---------- masters ---------- */
+function renderMasters(){
+  $("diseaseRows").innerHTML=db.diseases.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td class="dim">${esc(d.cat||"")}</td></tr>`).join("")||`<tr><td class="empty">None yet</td></tr>`;
+  $("remedyRows").innerHTML=db.remedies.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="dim">${esc(r.pot||"")}</td></tr>`).join("")||`<tr><td class="empty">None yet</td></tr>`;
+}
+$("m_daddBtn").onclick=()=>{
+  const name=$("m_disease").value.trim();if(!name)return;
+  if(!db.diseases.some(d=>d.name.toLowerCase()===name.toLowerCase()))db.diseases.push({name,cat:$("m_dcat").value.trim()});
+  $("m_disease").value="";$("m_dcat").value="";save();renderMasters();
+};
+$("m_raddBtn").onclick=()=>{
+  const name=$("m_remedy").value.trim();if(!name)return;
+  if(!db.remedies.some(r=>r.name.toLowerCase()===name.toLowerCase()))db.remedies.push({name,pot:$("m_rpot").value.trim()});
+  $("m_remedy").value="";$("m_rpot").value="";save();renderMasters();
+};
+
+/* ---------- reset ---------- */
+$("resetBtn").onclick=()=>{if(confirm("Reset all demo data?")){db=seed();save();current=null;show("patients");renderPatients()}};
+
+renderPatients();
+</script>
+
+</html>
